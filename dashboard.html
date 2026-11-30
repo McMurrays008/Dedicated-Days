@@ -133,6 +133,13 @@ footer{max-width:1540px;margin:0 auto;padding:17px 26px 24px;border-top:1px soli
 @media(min-width:1101px){html{overflow-y:scroll}}
 @media(max-width:1100px){.operations-header .topbar-inner{grid-template-columns:1fr;justify-items:center;gap:14px}.operations-header .network-tabs{padding-left:0}.operations-header .dashboard-heading{width:100%}.operations-header .dashboard-heading h1{font-size:clamp(1.25rem,4vw,2.6rem);white-space:normal}}
 @media print{.operations-header{display:none!important}}
+.staff-picker{width:fit-content;max-width:100%;margin:0 auto 16px 0;padding:10px 14px;box-sizing:border-box;background:#fff}
+.staff-picker .userbox{flex-wrap:wrap}
+.staff-picker label{font-size:16px;font-weight:800;color:#0d2f5d}
+.staff-picker select{font:inherit;font-weight:700;color:#0d2f5d;border:1px solid var(--line);border-radius:7px;background:#fff;padding:6px;max-width:100%}
+#staffColour{width:11px;height:11px;border-radius:3px}
+.staff-picker .userlabel:not([hidden]){display:block;font-size:12px;margin-top:4px}
+.staff-picker{margin:0}.staff-picker .userbox{display:flex;align-items:center;gap:7px}#staffColour{display:inline-block;flex:none}#userStatus[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -140,8 +147,9 @@ footer{max-width:1540px;margin:0 auto;padding:17px 26px 24px;border-top:1px soli
 <div class="topbar">
   <div class="updatebox"><strong>Delivery date</strong><span id="deliveryDateShort">11 Sept 2026</span></div>
   
-  <div class="userbox"><span class="userlabel">Current user</span><input id="ackUser" placeholder="Enter your name"><button id="saveUser" class="secondary">Set name</button></div>
-  <span id="userStatus" class="userlabel"></span><span id="ackSyncStatus" class="userlabel">Team acknowledgements: connecting…</span><span id="liveRefreshStatus" class="userlabel">Live data: loading…</span>
+  <div class="staff-picker"><div class="userbox"><label for="ackUser">Select User</label>
+    <select id="ackUser"><option value="">Choose a staff member</option><option value="Dave Mills" data-colour="#7653a6" style="color:#7653a6">● Dave Mills</option><option value="Emily Pickering" data-colour="#00884b" style="color:#00884b">● Emily Pickering</option><option value="Hannah Cregg" data-colour="#e5bd00" style="color:#e5bd00">● Hannah Cregg</option><option value="Kalum Lea" data-colour="#d01820" style="color:#d01820">● Kalum Lea</option><option value="Nigel Bates" data-colour="#802735" style="color:#802735">● Nigel Bates</option><option value="Sam Ball" data-colour="#0071bc" style="color:#0071bc">● Sam Ball</option></select><span id="staffColour" aria-hidden="true"></span></div></div>
+  <span id="userStatus" class="userlabel" hidden></span><span id="ackSyncStatus" class="userlabel">Team acknowledgements: connecting…</span><span id="liveRefreshStatus" class="userlabel">Live data: loading…</span>
 </div>
 
 <div class="uploadbar">
@@ -208,7 +216,17 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s]));
 const p=r=>r.reduce((a,x)=>a+(+x.Pallets||0),0);
 function currentUser(){return(localStorage.getItem(USER_KEY)||"").trim()}
-function setUser(n){n=(n||"").trim();if(n)localStorage.setItem(USER_KEY,n);else localStorage.removeItem(USER_KEY);$("ackUser").value=n;$("userStatus").textContent=n?`Acknowledgements stamped as ${n}`:"Enter a name before acknowledging"}
+function setUser(n){
+ n=(n||"").trim();
+
+ const picker = $("ackUser");
+ const match = [...picker.options].find(option => option.value && (option.value.toLowerCase() === n.toLowerCase() || option.value.split(" ")[0].toLowerCase() === n.toLowerCase()));
+ n = match?.value || "";
+ picker.value = n;
+ if(n)localStorage.setItem(USER_KEY,n);else localStorage.removeItem(USER_KEY);
+ $("staffColour").style.backgroundColor = match?.dataset.colour || "transparent";
+ $("userStatus").textContent=n?`Acknowledgements stamped as ${n}`:"Select a user before acknowledging";
+}
 function isAck(d){return!!ackState[String(d)]?.acknowledged}
 function ackLabel(d){const a=ackState[String(d)];if(!a?.acknowledged)return"";return`${a.user} · ${new Date(a.time).toLocaleString("en-GB")}${a.note?` · ${a.note}`:""}`}
 function setAckSyncStatus(text,ok=true){const el=$("ackSyncStatus");if(!el)return;el.textContent=text;el.style.color=ok?"#3d6b4d":"#a33b32"}
@@ -230,7 +248,7 @@ async function toggleAck(d){
  const k=String(d);
  if(ackBusy.has(k))return;
  const u=currentUser();
- if(!u){alert("Please enter your name first.");$("ackUser").focus();return}
+ if(!u){alert("Please select a user first.");$("ackUser").focus();return}
  const currentlyAcked=isAck(k);
  if(currentlyAcked&&!confirm(`Unacknowledge docket ${k}?`))return;
  ackBusy.add(k);renderAll();setAckSyncStatus("Team acknowledgements: saving…",true);
@@ -290,7 +308,7 @@ function applyHeadlineFilter(n){
 function summaryTable(rows,field,label){const m={};rows.forEach(r=>{const k=r[field]||"Blank";m[k]=(m[k]||0)+1});return `<table class="mini"><thead><tr><th>${label}</th><th>Consignments</th></tr></thead><tbody>${Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("")}</tbody></table>`}
 function renderAll(){refreshFilterLists();renderGrid();$("serviceSummary").innerHTML=summaryTable(DATA,"Service","Service");$("depotSummary").innerHTML=summaryTable(DATA,"Delivery Depot","Depot")}
 document.querySelectorAll(".card[data-filter]").forEach(c=>c.onclick=()=>applyHeadlineFilter(c.dataset.filter));
-$("saveUser").onclick=()=>setUser($("ackUser").value);
+$("ackUser").onchange=()=>setUser($("ackUser").value);
 $("clearFilters").onclick=()=>{["search","statusFilter","customerFilter","serviceFilter","depotFilter","ackFilter"].forEach(id=>$(id).value="");refreshFilterLists();renderGrid()};
 ["search","statusFilter","customerFilter","serviceFilter","depotFilter","ackFilter"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",renderGrid));
 
