@@ -220,6 +220,17 @@ header.operations-header .network-tab[aria-disabled="true"]{opacity:.65}
 <footer><span>McMurrays TPN Dedicated Day Dashboard</span><span>Data provided by TPN · Dedicated Day export</span><span>Last updated: <span id="footerLastUpdated">Loading…</span> · Delivery date: <span id="deliveryDateLong">11 September 2026</span></span></footer>
 
 <script>
+function formatHeaderTimestamp(date) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(date);
+  const fields = Object.fromEntries(parts.map(({type, value}) => [type, value]));
+  const day = Number(fields.day);
+  const suffix = day >= 11 && day <= 13 ? 'th' : ({1:'st', 2:'nd', 3:'rd'}[day % 10] || 'th');
+  return `${fields.weekday} ${day}${suffix} ${fields.month}, ${fields.hour}:${fields.minute}`;
+}
+
 
 let DATA=[];
 const RISK=new Set(["ACH", "ATH", "ATHP", "ICC", "ITD", "ITDP", "ITH", "ITHP", "OFDP", "WCD", "WCDP", "WDDP"]);
@@ -357,7 +368,7 @@ async function loadDashboardData(showAlert=false){
   if(stamp){
     const updated=new Date(stamp);
     const updatedText=!isNaN(updated)
-      ? updated.toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})
+      ? formatHeaderTimestamp(updated)
       : stamp;
     const lu=$("lastUpdated"), flu=$("footerLastUpdated");
     if(lu) lu.textContent=updatedText;
