@@ -250,11 +250,15 @@ let dashboardStaffName;
 let totalsParentOrigin;
 function sendDedicatedDayTotals(){
  if(!totalsParentOrigin||!lastPayloadStamp)return;
- window.parent.postMessage({type:"dedicated-day:totals",consignments:DATA.length,pallets:p(DATA)},totalsParentOrigin);
+ window.parent.postMessage({type:"dedicated-day:totals",consignments:DATA.length,pallets:p(DATA),updated:lastPayloadStamp},totalsParentOrigin);
 }
 window.addEventListener("message",event=>{
  if(window.parent===window||event.source!==window.parent)return;
  if(!["https://mcmurrays-tpn-dashboard.onrender.com","https://consignment-status.mcmurrayshaulage.com"].includes(event.origin))return;
+ if(event.data?.type==="dedicated-day:refresh"){
+  loadDashboardData().then(ok=>window.parent.postMessage({type:"dedicated-day:refresh-result",ok},event.origin));
+  return;
+ }
  if(event.data?.type!=="dedicated-day:staff"||typeof event.data.name!=="string")return;
  dashboardStaffName=[...$("ackUser").options].find(option=>option.value===event.data.name)?.value??"";
  totalsParentOrigin=event.origin;
@@ -406,10 +410,12 @@ async function loadDashboardData(showAlert=false){
   }
   const st=$("liveRefreshStatus");
   if(st) st.textContent="Live data checked "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  return true;
  }catch(err){
   const st=$("liveRefreshStatus");
   if(st) st.textContent="Live data check failed";
   if(showAlert) alert("Dashboard data could not be loaded.\n\n"+err.message);
+  return false;
  }
 }
 async function uploadWithRememberedAccess(url, form){
