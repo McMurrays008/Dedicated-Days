@@ -209,7 +209,7 @@ html.dedicated-day-embedded .card[data-filter="all"] .big{color:#0877d8}
 html.dedicated-day-embedded .card.ofddel .big{color:#159447}
 
 @media screen and (min-width:1051px){
- html.dedicated-day-embedded .cards{grid-template-columns:repeat(7,calc((100% - 70px)/8));justify-content:space-between}
+ html.dedicated-day-embedded .cards{grid-template-columns:repeat(7,minmax(0,1fr))}
  html.dedicated-day-embedded .cards .card{height:114px}
  html.dedicated-day-embedded .cards .card :is(.label,.card-title b){white-space:nowrap;font-size:clamp(11px,1.15vw,16px)}
 }
