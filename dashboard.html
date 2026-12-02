@@ -398,7 +398,6 @@ function applyHeadlineFilter(n){
  ["search","statusFilter","customerFilter","serviceFilter","depotFilter","ackFilter"].forEach(id=>$(id).value="");
  refreshFilterLists();
  renderGrid();
- $("gridBody").closest(".panel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function summaryTable(rows,field,label){const m={};rows.forEach(r=>{const k=r[field]||"Blank";m[k]=(m[k]||0)+1});return `<table class="mini"><thead><tr><th>${label}</th><th>Consignments</th></tr></thead><tbody>${Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("")}</tbody></table>`}
 function renderAll(){refreshFilterLists();renderGrid();$("serviceSummary").innerHTML=summaryTable(DATA,"Service","Service");$("depotSummary").innerHTML=summaryTable(DATA,"Delivery Depot","Depot")}
