@@ -193,6 +193,20 @@ html.dedicated-day-embedded .badge.blank{background:#ef8a16;color:#0b2853}
 @media(max-width:560px){html.dedicated-day-embedded .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.dd-print,.dd-filters,.uploadbar,.cards,.summarygrid,footer,#dedicated-data{display:none!important}.tablewrap{overflow:visible;max-height:none}table.data th{position:static}}
 html.dedicated-day-parent-uploads .uploadbar{display:none!important}
+
+@media screen {
+ html.dedicated-day-embedded .cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;overflow:visible;margin:0 0 18px;padding:2px}
+ html.dedicated-day-embedded .cards .card{box-sizing:border-box;position:relative;display:block;min-width:0;min-height:114px;padding:12px;text-align:left;font:inherit;color:#0b2853;background:#fff;border:1px solid #d6e2ee;border-radius:11px;box-shadow:0 2px 9px rgba(31,73,125,.07)}
+ html.dedicated-day-embedded .cards .card.active{outline:2px solid rgba(8,119,216,.3);border-color:#6faee5}
+ html.dedicated-day-embedded .cards .card :is(.label,.card-title b){display:block;font-size:16px;font-weight:800;line-height:20px;color:#0d2f5d}
+ html.dedicated-day-embedded .cards .card :is(.big,strong){display:block;margin:0;font-size:37px;line-height:1;font-weight:800;letter-spacing:-.7px}
+ html.dedicated-day-embedded .cards .card :is(.sub,span:not([class])){display:block;margin-top:8px;font-size:12px;line-height:16px;color:#62738b;white-space:normal}
+}
+@media screen and (max-width:1050px){html.dedicated-day-embedded .cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media screen and (max-width:560px){html.dedicated-day-embedded .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html.dedicated-day-embedded .card .label{margin-bottom:5px;padding-right:20px}
+html.dedicated-day-embedded .card[data-filter="all"] .big{color:#0877d8}
+html.dedicated-day-embedded .card.ofddel .big{color:#159447}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("dedicated-day-embedded");</script>
 </head>
