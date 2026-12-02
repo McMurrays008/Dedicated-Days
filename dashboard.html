@@ -192,6 +192,7 @@ html.dedicated-day-embedded .badge.blank{background:#ef8a16;color:#0b2853}
 @media(max-width:1050px){html.dedicated-day-embedded .cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:560px){html.dedicated-day-embedded .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.dd-print,.dd-filters,.uploadbar,.cards,.summarygrid,footer,#dedicated-data{display:none!important}.tablewrap{overflow:visible;max-height:none}table.data th{position:static}}
+html.dedicated-day-parent-uploads .uploadbar{display:none!important}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("dedicated-day-embedded");</script>
 </head>
@@ -288,6 +289,12 @@ function sendDedicatedDayTotals(){
 window.addEventListener("message",event=>{
  if(window.parent===window||event.source!==window.parent)return;
  if(!["https://mcmurrays-tpn-dashboard.onrender.com","https://consignment-status.mcmurrayshaulage.com"].includes(event.origin))return;
+ if(event.data?.type==="dedicated-day:upload"&&totalsParentOrigin===event.origin){
+  const {kind,file}=event.data;
+  if(!["morning","status"].includes(kind)||!(file instanceof File))return;
+  uploadDashboardFile(kind,file).then(message=>window.parent.postMessage({type:"dedicated-day:upload-result",message},event.origin));
+  return;
+ }
  if(event.data?.type==="dedicated-day:refresh"){
   loadDashboardData().then(ok=>window.parent.postMessage({type:"dedicated-day:refresh-result",ok},event.origin));
   return;
@@ -297,6 +304,10 @@ window.addEventListener("message",event=>{
  totalsParentOrigin=event.origin;
  document.documentElement.classList.add("dedicated-day-with-shared-user");
  sendDedicatedDayTotals();
+ if(event.data.headerUploads===true){
+  document.documentElement.classList.add("dedicated-day-parent-uploads");
+  window.parent.postMessage({type:"dedicated-day:upload-ready"},event.origin);
+ }
 });
 function currentUser(){return dashboardStaffName??(localStorage.getItem(USER_KEY)||"").trim()}
 function setUser(n){
@@ -468,12 +479,12 @@ async function uploadWithRememberedAccess(url, form){
  });
  return resp;
 }
-async function uploadDashboardFile(kind){
+async function uploadDashboardFile(kind,selectedFile){
  const isMorning=kind==="morning";
  const input=$(isMorning?"morningUpload":"statusUpload");
  const btn=$(isMorning?"uploadMorningBtn":"uploadStatusBtn");
  const msg=$(isMorning?"morningUploadMsg":"statusUploadMsg");
- const file=input&&input.files?input.files[0]:null;
+ const file=selectedFile??input?.files?.[0];
  if(!file){msg.textContent="Choose a file first.";return}
  btn.disabled=true;
  msg.textContent=isMorning?"Uploading morning Dedicated Day Check...":"Uploading Browse Export and updating statuses...";
@@ -492,6 +503,7 @@ async function uploadDashboardFile(kind){
  }catch(err){
    msg.textContent="Upload failed: "+err.message;
  }finally{btn.disabled=false}
+ return msg.textContent;
 }
 $("uploadMorningBtn").onclick=function(){uploadDashboardFile("morning")};
 $("uploadStatusBtn").onclick=function(){uploadDashboardFile("status")};
