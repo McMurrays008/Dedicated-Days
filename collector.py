@@ -843,7 +843,8 @@ def make_dashboard_rows(browse_rows,status_lookup=None,target_date=None):
         out.append({
             "Docket":docket,
             "CustomerReference":norm(first(r,"Customer Reference","Customer Ref","Customer Ref.","Cust Ref","Cust Ref No","CustRef","Customer Reference Number","Consignor Reference","Sender Reference")),
-            "Sender":norm(first(r,"Consignor Name","Sender","Consignor")),
+            "Sender":norm(first(r,"Consignor Name","Sender","Consignor","Customer","Customer Name")),
+            "AccountCode":norm(first(r,"Account Code","Acc. Code","Acc Code","Customer Account Code","Customer Code","Consignor Account Code","Consignor Code","Account")),
             "Service":norm(first(r,"Service")),
             "Status":status,
             "Pallets":pallet_count(r),
