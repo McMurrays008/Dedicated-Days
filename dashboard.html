@@ -215,6 +215,9 @@ html.dedicated-day-embedded .card.ofddel .big{color:#159447}
 }
 @media screen and (min-width:1051px){html.dedicated-day-embedded{scrollbar-width:none}html.dedicated-day-embedded .wrap{padding-inline:0}}
 .docket-reference{display:block;color:#62738b;font-weight:400;white-space:normal;overflow-wrap:anywhere}
+@media screen and (min-width:1051px) and (min-height:400px){
+ html.dedicated-day-embedded .pinned-overview{position:sticky;top:0;z-index:5;background:#f4f7fa}
+}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("dedicated-day-embedded");</script>
 </head>
@@ -248,7 +251,7 @@ html.dedicated-day-embedded .card.ofddel .big{color:#159447}
 </div>
 
 <main class="wrap">
-<section class="cards" id="cards">
+<section class="cards pinned-overview" id="cards">
 <button class="card active" data-filter="all"><span class="label">ALL</span><span class="metricrow"><span class="metricicon">▣</span><span class="big" id="totalCount">0</span></span><span class="sub" id="totalSub"></span></button>
 <button class="card noscans" data-filter="noscans"><span class="label">NO SCANS</span><span class="metricrow"><span class="metricicon">◉</span><span class="big" id="noscansCount">0</span></span><span class="sub" id="noscansSub"></span></button>
 <button class="card risk" data-filter="risk"><span class="label">Risk</span><span class="metricrow"><span class="metricicon">▲</span><span class="big" id="riskCount">0</span></span><span class="sub" id="riskSub"></span></button>
