@@ -175,16 +175,27 @@ html.dedicated-day-embedded .card.outstanding .big{color:#64748b}
 .dd-gridhead h2{padding:0!important;margin:0!important}
 .dd-gridhead .meta{padding:4px 0 0;margin:0}
 .dd-print{background:#287656;color:#fff;border:1px solid #216448;border-radius:8px;padding:0 14px;min-height:42px;font-weight:800}
-html.dedicated-day-embedded .dd-filters{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 16px 12px}
-html.dedicated-day-embedded .dd-filters input{flex:1 1 225px;min-width:0}
-html.dedicated-day-embedded .dd-filters select{flex:1 1 115px;min-width:0}
+.toolbar.dd-filters{display:grid;grid-template-columns:minmax(140px,1.6fr) repeat(6,minmax(0,1fr)) auto;gap:8px;padding:12px 16px}
+.ops-multi{min-width:0;position:relative}
+.dd-filters select[hidden]{display:none}
+.ops-multi[hidden]{display:none}
+.ops-multi summary{height:42px;border:1px solid #cfdceb;border-radius:8px;background:#fff;padding:10px 24px 10px 8px;list-style:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;position:relative}
+.ops-multi summary::after{content:"▾";position:absolute;right:9px}
+.ops-multi-options{position:absolute;z-index:10;top:calc(100% + 4px);left:0;min-width:100%;width:max-content;max-width:min(270px,80vw);max-height:230px;overflow:auto;background:#fff;border:1px solid #cfdceb;border-radius:8px;box-shadow:0 3px 12px #00194138;padding:6px}
+.dd-filters .ops-multi-options label{display:flex;align-items:center;gap:7px;padding:5px;cursor:pointer}
+.dd-filters .ops-multi-options input{width:auto;height:auto;margin:0;flex:none}
+
+@media(max-width:950px){.toolbar.dd-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.toolbar.dd-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dd-filters .ops-multi:last-of-type .ops-multi-options{left:auto;right:0}
+.ops-sort{padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;white-space:nowrap}
 html.dedicated-day-embedded #clearFilters{min-height:42px;background:#fae9e9;color:#861c25;border:1px solid #e5b6b6;border-radius:8px;font-weight:800}
 html.dedicated-day-embedded .tablewrap{scrollbar-gutter:stable}
 html.dedicated-day-embedded table.data{table-layout:fixed;min-width:0}
 html.dedicated-day-embedded table.data th{padding:8px 5px;text-transform:uppercase;font-size:11px;overflow-wrap:anywhere}
 html.dedicated-day-embedded table.data td{padding:6px 5px;white-space:normal;overflow-wrap:anywhere}
 html.dedicated-day-embedded table.data th:last-child{width:17%}
-html.dedicated-day-embedded table.data th:nth-child(2),html.dedicated-day-embedded table.data th:nth-child(6){width:16%}
+html.dedicated-day-embedded table.data th:nth-child(2),html.dedicated-day-embedded table.data th:nth-child(4){width:16%}
 html.dedicated-day-embedded .badge{background:#315f91;color:#fff}
 html.dedicated-day-embedded .badge.risk{background:#c71131;color:#fff}
 html.dedicated-day-embedded .badge.del{background:#2d9047;color:#fff}
@@ -259,14 +270,16 @@ html.dedicated-day-embedded .card.ofddel .big{color:#159447}
 <section class="panel">
 <div class="dd-gridhead"><div><h2 id="ddGridTitle">ALL Consignments</h2><div id="resultMeta" class="meta"></div></div><button type="button" class="dd-print" onclick="window.print()">Print Dashboard</button></div>
 <div class="toolbar dd-filters">
-<input id="search" type="search" placeholder="Search docket, customer ref etc...">
-<select id="statusFilter"><option value="">All statuses</option></select>
-<select id="customerFilter"><option value="">All customers / senders</option></select>
-<select id="serviceFilter"><option value="">All services</option></select>
-<select id="depotFilter"><option value="">All depots</option></select>
-
-<select id="ackFilter"><option value="">All acknowledgement states</option><option value="ack">Acknowledged</option><option value="unack">Not acknowledged</option></select><button id="clearFilters" class="secondary">Clear Filters</button></div>
-<div class="tablewrap"><table class="data"><thead><tr><th>Docket</th><th>Sender</th><th>Service</th><th>Status</th><th>Pallets</th><th>Consignee</th><th>Postcode</th><th>Delivery Depot</th><th>Customer Informed?</th></tr></thead><tbody id="gridBody"></tbody></table></div>
+<input id="search" type="search" placeholder="Search docket, customer ref etc..." aria-label="Search consignments">
+<select id="customerFilter" aria-label="All Customers"><option value="">All Customers</option></select>
+<select id="accountFilter" aria-label="All Acc. Codes"><option value="">All Acc. Codes</option></select>
+<select id="serviceFilter" aria-label="All Services"><option value="">All Services</option></select>
+<select id="statusFilter" aria-label="All Statuses"><option value="">All Statuses</option></select>
+<select id="depotFilter" aria-label="All Del Depots"><option value="">All Del Depots</option></select>
+<select id="ackFilter" aria-label="Customer Informed?"><option value="">Customer Informed?</option><option value="ack">Acknowledged</option><option value="unack">Not Acknowledged</option></select>
+<button id="clearFilters" type="button" class="secondary">Clear Filters</button>
+</div>
+<div class="tablewrap"><table class="data"><thead><tr><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Docket">DOCKET <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Sender">CUSTOMER <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="AccountCode">ACC. CODE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Consignee">CONSIGNEE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Postcode">POSTCODE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Service">SERVICE <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Pallets">PALLETS <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Status">STATUS <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="DeliveryDepot">DEL DEPOT <span aria-hidden="true">↕</span></button></th><th scope="col" aria-sort="none"><button type="button" class="ops-sort" data-sort="Informed">CUSTOMER INFORMED? <span aria-hidden="true">↕</span></button></th></tr></thead><tbody id="gridBody"></tbody></table></div>
 </section>
 
 <section class="summarygrid">
@@ -382,50 +395,150 @@ function cardRows(n){if(n==="risk")return DATA.filter(x=>RISK.has(x.Status));if(
 function title(n){return {all:"All Dedicated Day consignments",risk:"Risk consignments",noscans:"Jobs with No Scans",wdd:"WDD / WDDP consignments",ofddel:"Out for Delivery / Delivered",outstanding:"Outstanding consignments"}[n]||""}
 function badgeClass(x){return RISK.has(x.Status)?"risk":x.Status==="DEL"?"del":!x.Status?"blank":""}
 function ackCell(x){const d=isAck(x.Docket),busy=ackBusy.has(String(x.Docket));return `<td><button class="ackbtn ${d?"done":""}" data-ack="${esc(x.Docket)}" ${busy?"disabled":""}>${busy?"Saving…":(d?"✓ Acknowledged (click to undo)":"Acknowledge")}</button>${d?`<span class="acknote">${esc(ackLabel(x.Docket))}</span>`:""}</td>`}
-function row(x){return `<tr><td><strong>${esc(x.Docket)}</strong>${x.CustomerReference?`<span class="docket-reference">${esc(x.CustomerReference)}</span>`:""}</td><td>${esc(x.Sender)}</td><td>${esc(x.Service)}</td><td><span class="badge ${badgeClass(x)}">${esc(x.Status||"Unmatched")}</span></td><td>${x.Pallets||0}</td><td>${esc(x.Consignee)}</td><td>${esc(x.Postcode)}</td><td>${esc(x["Delivery Depot"])}</td>${ackCell(x)}</tr>`}
+function row(x){
+ const docket = `<strong>${esc(x.Docket)}</strong>${x.CustomerReference? `<span class="docket-reference">${esc(x.CustomerReference)}</span>` : ""}`;
+ const status = `<span class="badge ${badgeClass(x)}">${esc(x.Status||"Unmatched")}</span>`;
+ return `<tr><td>${docket}</td><td>${esc(x.Sender)}</td><td>${esc(x.AccountCode)}</td><td>${esc(x.Consignee)}</td><td>${esc(x.Postcode)}</td><td>${esc(x.Service)}</td><td>${esc(x.Pallets||0)}</td><td>${status}</td><td>${esc(x["Delivery Depot"])}</td>${ackCell(x)}</tr>`;
+}
 function wire(root){root.querySelectorAll("[data-ack]").forEach(b=>b.onclick=()=>toggleAck(b.dataset.ack))}
-function fill(id,vals,label){
- const el=$(id);
- const previous=el.value;
- const options=[...new Set(vals.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));
- el.innerHTML=`<option value="">${label}</option>`+options.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
- if(previous && options.includes(previous)) el.value=previous;
+const gridSort={key:"",direction:0};
+const collator=new Intl.Collator("en-GB",{numeric:true,sensitivity:"base"});
+const sortButtons=document.querySelectorAll(".ops-sort");
+for(const button of sortButtons){
+ button.addEventListener("click",()=>{
+   const key=button.dataset.sort;
+   gridSort.direction=gridSort.key===key?(gridSort.direction===1?-1:0):1;
+   gridSort.key=gridSort.direction?key:"";
+   for(const control of sortButtons){
+     const direction=control.dataset.sort===gridSort.key?gridSort.direction:0;
+     control.closest("th").setAttribute("aria-sort",direction===1?"ascending":direction===-1?"descending":"none");
+     control.querySelector("span").textContent=direction===1?"↑":direction===-1?"↓":"↕";
+   }
+   renderGrid();
+ });
+}
+function sortedGridRows(rows){
+ const {key,direction}=gridSort;
+ if(!direction)return rows;
+ const value=row=>key==="Informed"?Number(isAck(row.Docket)):key==="DeliveryDepot"?row["Delivery Depot"]:row[key];
+ return [...rows].sort((a,b)=>direction*(key==="Informed"||key==="Pallets"?Number(value(a)??0)-Number(value(b)??0):collator.compare(value(a)??"",value(b)??"")));
+}
+
+const filterFields={
+ customerFilter:row=>row.Sender,
+ accountFilter:row=>row.AccountCode,
+ serviceFilter:row=>row.Service,
+ statusFilter:row=>row.Status,
+ depotFilter:row=>row["Delivery Depot"],
+ ackFilter:row=>isAck(row.Docket)?"ack":"unack"
+};
+const opsMultiFilters=new Map();
+for(const id of Object.keys(filterFields)){
+ const select=$(id);
+ const menu=document.createElement("details");
+ menu.className="ops-multi";
+ const summary=document.createElement("summary");
+ const panel=document.createElement("div");
+ panel.className="ops-multi-options";
+ menu.append(summary,panel);
+ select.hidden=true;
+ select.after(menu);
+ const state={select,menu,summary,panel,selected:new Set(),label:select.options[0].textContent};
+ opsMultiFilters.set(id,state);
+}
+function filterSelection(id,excludeId){
+ return id===excludeId?new Set():opsMultiFilters.get(id).selected;
+}
+function drawOpsMulti(id,options){
+ const {select,menu,summary,panel,selected,label}=opsMultiFilters.get(id);
+ menu.hidden=select.disabled;
+ select.hidden=true;
+ summary.textContent=selected.size===0?label:selected.size===1?(options.get([...selected][0])??[...selected][0]):selected.size+" selected";
+ summary.title=summary.textContent;
+ panel.replaceChildren();
+ if(!options.size)panel.textContent="No options available";
+ for(const [value,name] of options){
+   const item=document.createElement("label");
+   const checkbox=document.createElement("input");
+   checkbox.type="checkbox";
+   checkbox.checked=selected.has(value);
+   checkbox.addEventListener("change",()=>{
+     if(checkbox.checked)selected.add(value);else selected.delete(value);
+     select.dispatchEvent(new Event("change"));
+     [...panel.querySelectorAll("input")].find(input=>input.value===value)?.focus();
+   });
+   checkbox.value=value;
+   item.append(checkbox,document.createTextNode(name));
+   panel.append(item);
+ }
+}
+function fillSelect(id,values){
+ const state=opsMultiFilters.get(id);
+ const options=new Map([...new Set([...values.filter(Boolean).map(String),...state.selected])]
+   .sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(value=>[value,value]));
+ drawOpsMulti(id,options);
+}
+document.addEventListener("click",event=>{
+ for(const {menu} of opsMultiFilters.values())if(!menu.contains(event.target))menu.open=false;
+});
+document.addEventListener("keydown",event=>{
+ if(event.key!=="Escape")return;
+ for(const {menu,summary} of opsMultiFilters.values())if(menu.open){menu.open=false;if(menu.contains(event.target))summary.focus();}
+});
+
+function matchesFilters(row,excludeId){
+ return Object.entries(filterFields).every(([id,value])=>{
+  const selected=filterSelection(id,excludeId);
+  return !selected.size||selected.has(String(value(row)??""));
+ });
 }
 function refreshFilterLists(){
  const rows=cardRows(headlineFilter);
- fill("statusFilter",rows.map(r=>r.Status),"All statuses");
- fill("customerFilter",rows.map(r=>r.Sender),"All customers / senders");
- fill("serviceFilter",rows.map(r=>r.Service),"All services");
- fill("depotFilter",rows.map(r=>r["Delivery Depot"]),"All depots");
+ for(const [id,value] of Object.entries(filterFields)){
+  if(id==="ackFilter"){
+   const options=[...$(id).options].filter(option=>option.value);
+   drawOpsMulti(id,new Map(options.map(option=>[option.value,option.textContent])));
+  }else{
+   fillSelect(id,rows.filter(row=>matchesFilters(row,id)).map(value));
+  }
+ }
 }
 function renderGrid(){
- const q=$("search").value.toLowerCase(),st=$("statusFilter").value,cust=$("customerFilter").value,svc=$("serviceFilter").value,dep=$("depotFilter").value,ack=$("ackFilter").value;
- let arr=cardRows(headlineFilter);
- if(q)arr=arr.filter(r=>Object.values(r).join(" ").toLowerCase().includes(q));
- if(st)arr=arr.filter(r=>r.Status===st);
- if(cust)arr=arr.filter(r=>r.Sender===cust);
- if(svc)arr=arr.filter(r=>r.Service===svc);
- if(dep)arr=arr.filter(r=>r["Delivery Depot"]===dep);
- if(ack==="ack")arr=arr.filter(r=>isAck(r.Docket));
- if(ack==="unack")arr=arr.filter(r=>!isAck(r.Docket));
+ const q=$("search").value.toLowerCase().trim();
+ const arr=cardRows(headlineFilter).filter(row=>
+  matchesFilters(row)&&(!q||Object.values(row).join(" ").toLowerCase().includes(q))
+ );
  $("ddGridTitle").textContent=`${document.querySelector(".card[data-filter].active .label").textContent.trim().toUpperCase()} Consignments`;
  $("resultMeta").textContent=`${arr.length} consignments · ${p(arr)} pallets`;
- $("gridBody").innerHTML=arr.map(row).join("");
+ $("gridBody").innerHTML=sortedGridRows(arr).map(row).join("");
  wire($("gridBody"));
 }
 function applyHeadlineFilter(n){
  headlineFilter=n;
  document.querySelectorAll(".card[data-filter]").forEach(c=>c.classList.toggle("active",c.dataset.filter===n));
- ["search","statusFilter","customerFilter","serviceFilter","depotFilter","ackFilter"].forEach(id=>$(id).value="");
- refreshFilterLists();
- renderGrid();
+ clearGridFilters();
 }
 function summaryTable(rows,field,label){const m={};rows.forEach(r=>{const k=r[field]||"Blank";m[k]=(m[k]||0)+1});return `<table class="mini"><thead><tr><th>${label}</th><th>Consignments</th></tr></thead><tbody>${Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("")}</tbody></table>`}
 function renderAll(){refreshFilterLists();renderGrid();$("serviceSummary").innerHTML=summaryTable(DATA,"Service","Service");$("depotSummary").innerHTML=summaryTable(DATA,"Delivery Depot","Depot")}
 document.querySelectorAll(".card[data-filter]").forEach(c=>c.onclick=()=>applyHeadlineFilter(c.dataset.filter));
 $("ackUser").onchange=()=>setUser($("ackUser").value);
-$("clearFilters").onclick=()=>{["search","statusFilter","customerFilter","serviceFilter","depotFilter","ackFilter"].forEach(id=>$(id).value="");refreshFilterLists();renderGrid()};
-["search","statusFilter","customerFilter","serviceFilter","depotFilter","ackFilter"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",renderGrid));
+function clearGridFilters(){
+ $("search").value="";
+ for(const {selected,menu} of opsMultiFilters.values()){
+  selected.clear();
+  menu.open=false;
+ }
+ refreshFilterLists();
+ renderGrid();
+}
+$("clearFilters").onclick=clearGridFilters;
+$("search").addEventListener("input",renderGrid);
+for(const id of opsMultiFilters.keys()){
+ $(id).addEventListener("change",()=>{
+  refreshFilterLists();
+  renderGrid();
+ });
+}
 
 function updateMetricCards(){
  const risk=cardRows("risk"), no=cardRows("noscans"), wdd=cardRows("wdd"),
