@@ -257,7 +257,7 @@ html.dedicated-day-embedded .card.ofddel .big{color:#159447}
 <button class="card outstanding" data-filter="outstanding"><span class="label">Outstanding</span><span class="metricrow"><span class="metricicon">✓</span><span class="big" id="outstandingCount">0</span></span><span class="sub" id="outstandingSub"></span></button>
 </section>
 <section class="panel">
-<div class="dd-gridhead"><div><h2 id="ddGridTitle">All Consignments</h2><div id="resultMeta" class="meta"></div></div><button type="button" class="dd-print" onclick="window.print()">Print Dashboard</button></div>
+<div class="dd-gridhead"><div><h2 id="ddGridTitle">ALL Consignments</h2><div id="resultMeta" class="meta"></div></div><button type="button" class="dd-print" onclick="window.print()">Print Dashboard</button></div>
 <div class="toolbar dd-filters">
 <input id="search" type="search" placeholder="Search docket, customer ref etc...">
 <select id="statusFilter"><option value="">All statuses</option></select>
@@ -408,7 +408,7 @@ function renderGrid(){
  if(dep)arr=arr.filter(r=>r["Delivery Depot"]===dep);
  if(ack==="ack")arr=arr.filter(r=>isAck(r.Docket));
  if(ack==="unack")arr=arr.filter(r=>!isAck(r.Docket));
- $("ddGridTitle").textContent=headlineFilter==="all"?"All Consignments":title(headlineFilter);
+ $("ddGridTitle").textContent=`${document.querySelector(".card[data-filter].active .label").textContent.trim().toUpperCase()} Consignments`;
  $("resultMeta").textContent=`${arr.length} consignments · ${p(arr)} pallets`;
  $("gridBody").innerHTML=arr.map(row).join("");
  wire($("gridBody"));
