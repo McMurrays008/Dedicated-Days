@@ -43,7 +43,7 @@ button{font:inherit;border:0;border-radius:8px;padding:9px 13px;cursor:pointer}
 .secondary:hover{background:#dde9f5}
 
 .wrap{max-width:1540px;margin:auto;padding:4px 26px 30px}
-.cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px;margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:0 0 16px}
 .card{min-height:142px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:17px 15px;text-align:left;color:var(--ink);box-shadow:0 2px 9px rgba(31,73,125,.07);display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:12px;transition:.14s ease}
 .card:hover{border-color:#a9c6e0;transform:translateY(-1px)}
 .card.active{outline:2px solid rgba(8,119,216,.3);border-color:#6faee5}
@@ -195,7 +195,7 @@ html.dedicated-day-embedded .badge.blank{background:#ef8a16;color:#0b2853}
 html.dedicated-day-parent-uploads .uploadbar{display:none!important}
 
 @media screen {
- html.dedicated-day-embedded .cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;overflow:visible;margin:0 0 18px;padding:2px}
+ html.dedicated-day-embedded .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;overflow:visible;margin:0 0 18px;padding:2px}
  html.dedicated-day-embedded .cards .card{box-sizing:border-box;position:relative;display:block;min-width:0;min-height:114px;padding:12px;text-align:left;font:inherit;color:#0b2853;background:#fff;border:1px solid #d6e2ee;border-radius:11px;box-shadow:0 2px 9px rgba(31,73,125,.07)}
  html.dedicated-day-embedded .cards .card.active{outline:2px solid rgba(8,119,216,.3);border-color:#6faee5}
  html.dedicated-day-embedded .cards .card :is(.label,.card-title b){display:block;font-size:16px;font-weight:800;line-height:20px;color:#0d2f5d}
@@ -209,11 +209,12 @@ html.dedicated-day-embedded .card[data-filter="all"] .big{color:#0877d8}
 html.dedicated-day-embedded .card.ofddel .big{color:#159447}
 
 @media screen and (min-width:1051px){
- html.dedicated-day-embedded .cards{grid-template-columns:repeat(7,minmax(0,1fr))}
+ html.dedicated-day-embedded .cards{grid-template-columns:repeat(6,minmax(0,1fr))}
  html.dedicated-day-embedded .cards .card{height:114px}
  html.dedicated-day-embedded .cards .card :is(.label,.card-title b){white-space:nowrap;font-size:clamp(11px,1.15vw,16px)}
 }
 @media screen and (min-width:1051px){html.dedicated-day-embedded{scrollbar-width:none}html.dedicated-day-embedded .wrap{padding-inline:0}}
+.docket-reference{display:block;color:#62738b;font-weight:400;white-space:normal;overflow-wrap:anywhere}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("dedicated-day-embedded");</script>
 </head>
@@ -249,7 +250,6 @@ html.dedicated-day-embedded .card.ofddel .big{color:#159447}
 <main class="wrap">
 <section class="cards" id="cards">
 <button class="card active" data-filter="all"><span class="label">ALL</span><span class="metricrow"><span class="metricicon">▣</span><span class="big" id="totalCount">0</span></span><span class="sub" id="totalSub"></span></button>
-<div class="card pallets"><span class="label">Total Pallets</span><span class="metricrow"><span class="metricicon">▤</span><span class="big" id="palletCount">0</span></span><span class="sub" id="palletSub"></span></div>
 <button class="card risk" data-filter="risk"><span class="label">Risk</span><span class="metricrow"><span class="metricicon">▲</span><span class="big" id="riskCount">0</span></span><span class="sub" id="riskSub"></span></button>
 <button class="card noscans" data-filter="noscans"><span class="label">NO SCANS</span><span class="metricrow"><span class="metricicon">◉</span><span class="big" id="noscansCount">0</span></span><span class="sub" id="noscansSub"></span></button>
 <button class="card wdd" data-filter="wdd"><span class="label">WDD</span><span class="metricrow"><span class="metricicon">▰</span><span class="big" id="wddCount">0</span></span><span class="sub" id="wddSub"></span></button>
@@ -259,7 +259,7 @@ html.dedicated-day-embedded .card.ofddel .big{color:#159447}
 <section class="panel">
 <div class="dd-gridhead"><div><h2 id="ddGridTitle">All Consignments</h2><div id="resultMeta" class="meta"></div></div><button type="button" class="dd-print" onclick="window.print()">Print Dashboard</button></div>
 <div class="toolbar dd-filters">
-<input id="search" type="search" placeholder="Search docket, sender, consignee, postcode, depot…">
+<input id="search" type="search" placeholder="Search docket, customer ref etc...">
 <select id="statusFilter"><option value="">All statuses</option></select>
 <select id="customerFilter"><option value="">All customers / senders</option></select>
 <select id="serviceFilter"><option value="">All services</option></select>
@@ -382,7 +382,7 @@ function cardRows(n){if(n==="risk")return DATA.filter(x=>RISK.has(x.Status));if(
 function title(n){return {all:"All Dedicated Day consignments",risk:"Risk consignments",noscans:"Jobs with No Scans",wdd:"WDD / WDDP consignments",ofddel:"Out for Delivery / Delivered",outstanding:"Outstanding consignments"}[n]||""}
 function badgeClass(x){return RISK.has(x.Status)?"risk":x.Status==="DEL"?"del":!x.Status?"blank":""}
 function ackCell(x){const d=isAck(x.Docket),busy=ackBusy.has(String(x.Docket));return `<td><button class="ackbtn ${d?"done":""}" data-ack="${esc(x.Docket)}" ${busy?"disabled":""}>${busy?"Saving…":(d?"✓ Acknowledged (click to undo)":"Acknowledge")}</button>${d?`<span class="acknote">${esc(ackLabel(x.Docket))}</span>`:""}</td>`}
-function row(x){return `<tr><td><strong>${esc(x.Docket)}</strong></td><td>${esc(x.Sender)}</td><td>${esc(x.Service)}</td><td><span class="badge ${badgeClass(x)}">${esc(x.Status||"Unmatched")}</span></td><td>${x.Pallets||0}</td><td>${esc(x.Consignee)}</td><td>${esc(x.Postcode)}</td><td>${esc(x["Delivery Depot"])}</td>${ackCell(x)}</tr>`}
+function row(x){return `<tr><td><strong>${esc(x.Docket)}</strong>${x.CustomerReference?`<span class="docket-reference">${esc(x.CustomerReference)}</span>`:""}</td><td>${esc(x.Sender)}</td><td>${esc(x.Service)}</td><td><span class="badge ${badgeClass(x)}">${esc(x.Status||"Unmatched")}</span></td><td>${x.Pallets||0}</td><td>${esc(x.Consignee)}</td><td>${esc(x.Postcode)}</td><td>${esc(x["Delivery Depot"])}</td>${ackCell(x)}</tr>`}
 function wire(root){root.querySelectorAll("[data-ack]").forEach(b=>b.onclick=()=>toggleAck(b.dataset.ack))}
 function fill(id,vals,label){
  const el=$(id);
@@ -433,7 +433,6 @@ function updateMetricCards(){
  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
  const share=rows=>`${p(rows)} pallets · ${(DATA.length?100*rows.length/DATA.length:0).toFixed(1)}%`;
  set("totalCount",DATA.length); set("totalSub",share(DATA));
- set("palletCount",p(DATA)); set("palletSub","Across all Dedicated Day consignments");
  set("riskCount",risk.length); set("riskSub",share(risk));
  set("noscansCount",no.length); set("noscansSub",share(no));
  set("wddCount",wdd.length); set("wddSub",share(wdd));
