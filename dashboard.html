@@ -598,7 +598,10 @@ async function loadDashboardData(showAlert=false){
     if(flu) flu.textContent=updatedText;
   }
   if(stamp!==lastPayloadStamp){
-    DATA=payload.rows||[];
+    DATA=(payload.rows||[]).map(row=>{
+      const depot=String(row["Delivery Depot"]??"").trim();
+      return {...row,"Delivery Depot":/^\d{1,3}$/.test(depot)?depot.padStart(3,"0"):depot};
+    });
     const longDate=formatDate(payload.delivery_date,false);
     const shortDate=formatDate(payload.delivery_date,true);
     const l=$("deliveryDateLong"),s=$("deliveryDateShort");
