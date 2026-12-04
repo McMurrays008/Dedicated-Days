@@ -340,13 +340,22 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&
 const p=r=>r.reduce((a,x)=>a+(+x.Pallets||0),0);
 let dashboardStaffName;
 let totalsParentOrigin;
+let tpnCustomerReferences=new Map();
+const docketKey=value=>String(value??"").trim();
+const customerReferenceFor=row=>String(row.CustomerReference??"").trim()||tpnCustomerReferences.get(docketKey(row.Docket))||"";
 function sendDedicatedDayTotals(){
  if(!totalsParentOrigin||!lastPayloadStamp)return;
- window.parent.postMessage({type:"dedicated-day:totals",consignments:DATA.length,pallets:p(DATA),updated:lastPayloadStamp},totalsParentOrigin);
+ window.parent.postMessage({type:"dedicated-day:totals",consignments:DATA.length,pallets:p(DATA),updated:lastPayloadStamp,missingReferences:DATA.filter(row=>!String(row.CustomerReference??"").trim()).map(row=>docketKey(row.Docket))},totalsParentOrigin);
 }
 window.addEventListener("message",event=>{
  if(window.parent===window||event.source!==window.parent)return;
  if(!["https://mcmurrays-tpn-dashboard.onrender.com","https://consignment-status.mcmurrayshaulage.com"].includes(event.origin))return;
+ if(event.data?.type==="dedicated-day:customer-references"&&event.origin===totalsParentOrigin){
+  if(!Array.isArray(event.data.references))return;
+  tpnCustomerReferences=new Map(event.data.references);
+  renderGrid();
+  return;
+ }
  if(event.data?.type==="dedicated-day:upload"&&totalsParentOrigin===event.origin){
   const {kind,file}=event.data;
   if(!["morning","status"].includes(kind)||!(file instanceof File))return;
@@ -420,7 +429,8 @@ function title(n){return {all:"All Dedicated Day consignments",risk:"Risk consig
 function badgeClass(x){return RISK.has(x.Status)?"risk":x.Status==="DEL"?"del":!x.Status?"blank":""}
 function ackCell(x){const d=isAck(x.Docket),busy=ackBusy.has(String(x.Docket));return `<td><button class="ackbtn ${d?"done":""}" data-ack="${esc(x.Docket)}" ${busy?"disabled":""}>${busy?"Saving…":(d?"✓ Acknowledged (click to undo)":"Acknowledge")}</button>${d?`<span class="acknote">${esc(ackLabel(x.Docket))}</span>`:""}</td>`}
 function row(x){
- const docket = `<strong>${esc(x.Docket)}</strong>${x.CustomerReference? `<span class="docket-reference">${esc(x.CustomerReference)}</span>` : ""}`;
+ const reference=customerReferenceFor(x);
+ const docket = `<strong>${esc(x.Docket)}</strong>${reference? `<span class="docket-reference">${esc(reference)}</span>` : ""}`;
  const status = `<span class="badge ${badgeClass(x)}">${esc(x.Status||"Unmatched")}</span>`;
  return `<tr><td>${docket}</td><td>${esc(x.Sender)}</td><td>${esc(x.Consignee)}</td><td>${esc(x.Postcode)}</td><td>${esc(x.Service)}</td><td>${esc(x.Pallets||0)}</td><td>${esc(x["Delivery Depot"])}</td><td>${status}</td>${ackCell(x)}</tr>`;
 }
@@ -529,7 +539,7 @@ function refreshFilterLists(){
 function renderGrid(){
  const q=$("search").value.toLowerCase().trim();
  const arr=cardRows(headlineFilter).filter(row=>
-  matchesFilters(row)&&(!q||[row.Docket,row.CustomerReference,row.Sender,row.Service,row.Status,row.Consignee,row.Postcode,row["Delivery Depot"]].join(" ").toLowerCase().includes(q))
+  matchesFilters(row)&&(!q||[row.Docket,customerReferenceFor(row),row.Sender,row.Service,row.Status,row.Consignee,row.Postcode,row["Delivery Depot"]].join(" ").toLowerCase().includes(q))
  );
  $("ddGridTitle").textContent=`${document.querySelector(".card[data-filter].active .label").textContent.trim().toUpperCase()} Consignments`;
  $("resultMeta").textContent=`${arr.length} consignments · ${p(arr)} pallets`;
