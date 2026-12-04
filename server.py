@@ -308,6 +308,8 @@ def data():
 
 
 UPLOAD_AUTH_COOKIE = "tpn_dedicated_upload_auth"
+EMBEDDED_UPLOAD_AUTH_COOKIE = "__Host-tpn_dedicated_embed_upload_auth"
+UPLOAD_AUTH_MAX_AGE = 15552000
 
 def _upload_cookie_value():
     expected = os.getenv("REFRESH_TOKEN", "")
@@ -318,8 +320,15 @@ def _upload_authorized(request: Request, x_refresh_token: str | None):
     if not expected:
         raise HTTPException(503, "REFRESH_TOKEN is not configured in Render")
     cookie_ok = request.cookies.get(UPLOAD_AUTH_COOKIE) == _upload_cookie_value()
+    # An upload inside the embedded dashboard still originates from this server.
+    # Require that origin before accepting its cross-site, partitioned cookie.
+    same_origin = request.headers.get("origin") == f"https://{request.url.netloc}"
+    embedded_cookie_ok = (
+        same_origin
+        and request.cookies.get(EMBEDDED_UPLOAD_AUTH_COOKIE) == _upload_cookie_value()
+    )
     header_ok = bool(x_refresh_token) and x_refresh_token == expected
-    if not (cookie_ok or header_ok):
+    if not (cookie_ok or embedded_cookie_ok or header_ok):
         raise HTTPException(401, "Upload authorisation required")
     return True
 
@@ -327,11 +336,19 @@ def _remember_upload_browser(response: JSONResponse):
     response.set_cookie(
         key=UPLOAD_AUTH_COOKIE,
         value=_upload_cookie_value(),
-        max_age=15552000,
+        max_age=UPLOAD_AUTH_MAX_AGE,
         httponly=True,
         secure=True,
         samesite="lax",
         path="/",
+    )
+    # Keep the embedded session scoped to the top-level dashboard site.
+    # Append the attribute explicitly for Python versions before 3.14.
+    response.headers.append(
+        "Set-Cookie",
+        f"{EMBEDDED_UPLOAD_AUTH_COOKIE}={_upload_cookie_value()}; "
+        f"Max-Age={UPLOAD_AUTH_MAX_AGE}; Path=/; Secure; HttpOnly; "
+        "SameSite=None; Partitioned",
     )
     return response
 
