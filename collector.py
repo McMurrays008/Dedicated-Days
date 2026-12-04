@@ -832,6 +832,9 @@ def status_lookup_from_integration(rows):
         if d: m[d]=norm(first(r,"Status","STATUS","Status Code"))
     return m
 
+def customer_reference(row):
+    return norm(first(row,"Customer Reference","Customer Ref","Customer Ref.","Cust Ref","Cust Ref No","Cust Reference","Cust Reference No","Customer Ref No","Customer Ref No.","Ref","Reference","CustRef","Customer Reference Number","Consignor Reference","Sender Reference"))
+
 def make_dashboard_rows(browse_rows,status_lookup=None,target_date=None):
     out=[]
     for r in browse_rows:
@@ -842,7 +845,7 @@ def make_dashboard_rows(browse_rows,status_lookup=None,target_date=None):
         status=(status_lookup or {}).get(docket) or norm(first(r,"STATUS","Status","Status Code"))
         out.append({
             "Docket":docket,
-            "CustomerReference":norm(first(r,"Customer Reference","Customer Ref","Customer Ref.","Cust Ref","Cust Ref No","CustRef","Customer Reference Number","Consignor Reference","Sender Reference")),
+            "CustomerReference":customer_reference(r),
             "Sender":norm(first(r,"Consignor Name","Sender","Consignor","Customer","Customer Name")),
             "AccountCode":norm(first(r,"Account Code","Acc. Code","Acc Code","Customer Account Code","Customer Code","Consignor Account Code","Consignor Code","Account")),
             "Service":norm(first(r,"Service")),
@@ -1018,6 +1021,7 @@ def status_refresh_from_file(status_path, stage_callback=None):
         source_rows=read_xlsx(path)
 
     latest={}
+    references={}
     for r in source_rows:
         docket=norm_docket(first(
             r,
@@ -1025,6 +1029,9 @@ def status_refresh_from_file(status_path, stage_callback=None):
             "Consignment","Consignment No","Consignment No.","Consignment Number"
         ))
         if docket:
+            reference=customer_reference(r)
+            if reference:
+                references[docket]=reference
             latest[docket]=norm(first(
                 r,
                 "STATUS","Status","Status Code","Current Status","Consignment Status"
@@ -1040,6 +1047,8 @@ def status_refresh_from_file(status_path, stage_callback=None):
     changed=matched=0
     for r in current["rows"]:
         d=norm_docket(r.get("Docket"))
+        if d in references and not norm(r.get("CustomerReference")):
+            r["CustomerReference"]=references[d]
         if d in latest and latest[d]:
             matched+=1
             if latest[d] != norm(r.get("Status")):
